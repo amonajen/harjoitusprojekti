@@ -1,0 +1,2 @@
+# harjoitusprojekti
+finance tracker application 
