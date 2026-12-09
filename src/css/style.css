@@ -1,0 +1,269 @@
+/* Colors from the design mockup */
+:root {
+    --page: #170f12;
+    --card: #1f181b;
+    --border: #322729;
+    --border-strong: #3e3335;
+    --hover: #2a2023;
+    --text: #f3ecea;
+    --muted: #a48480;
+    --accent: #ba807e;
+    --income: #bce1b1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: var(--page);
+    color: var(--text);
+    font-family: Manrope, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 24px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Month navigation */
+.month-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.month-nav h1 {
+    min-width: 220px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.month-nav .icon-button {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+}
+
+/* Buttons with only an icon */
+.icon-button {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+}
+
+.icon-button:hover {
+    background-color: var(--hover);
+    color: var(--text);
+}
+
+.material-symbols-rounded {
+    font-size: 20px;
+}
+
+/* Cards */
+.card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+}
+
+.label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.income {
+    color: var(--income);
+}
+
+/* Digits of equal width, so amounts line up */
+.balance,
+.total,
+.amount {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Summary */
+.balance {
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.summary-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 20px 40px;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+.totals {
+    display: flex;
+    gap: 40px;
+}
+
+.total {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.summary-buttons {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.button {
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.button-expense {
+    border: 0;
+    background-color: var(--accent);
+    color: var(--page);
+}
+
+.button-income {
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text);
+}
+
+/* Transactions */
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.card-header h2 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.transactions {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+}
+
+.transaction {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+}
+
+.category-icon {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--page);
+}
+
+/* Category icons are filled */
+.category-icon .material-symbols-rounded {
+    font-size: 22px;
+    font-variation-settings: 'FILL' 1;
+}
+
+.transaction-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.transaction-name {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.transaction-date {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.amount {
+    min-width: 104px;
+    text-align: right;
+    font-weight: 600;
+}
+
+/* Phone */
+@media (max-width: 600px) {
+    .page {
+        padding: 16px 12px 40px;
+    }
+
+    .card {
+        padding: 20px 16px;
+    }
+
+    .balance {
+        font-size: 36px;
+    }
+
+    .summary-buttons {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .button {
+        flex: 1;
+    }
+
+    /* More room for the transaction name */
+    .transaction {
+        gap: 8px;
+    }
+
+    .transaction .icon-button {
+        width: 32px;
+    }
+
+    .amount {
+        min-width: 0;
+    }
+}
