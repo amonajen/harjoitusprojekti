@@ -3,6 +3,31 @@ require_once('php/db.php');
 
 // Current month, for example "December 2026"
 $kuukausi = date('F Y');
+
+// Today, for the date field in the form
+$tanaan = date('Y-m-d');
+
+// Categories for the form
+$kategoriat = mysqli_query($yhteys, "SELECT id, name, type FROM categories ORDER BY id");
+
+if (!$kategoriat) {
+    die('Could not load categories.');
+}
+
+// Error messages from php/tallenna.php, the address has only the key
+$virheet = [
+    'name' => 'Not saved: name is required and can be at most 100 characters.',
+    'amount' => 'Not saved: amount must be greater than 0.',
+    'date' => 'Not saved: date must be a real date and not in the future.',
+    'category' => 'Not saved: choose a category of the right type.',
+    'save' => 'Not saved: database error, try again.',
+];
+
+$virheavain = $_GET['virhe'] ?? '';
+$virhe = '';
+if (is_string($virheavain)) {
+    $virhe = $virheet[$virheavain] ?? '';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -28,6 +53,13 @@ $kuukausi = date('F Y');
             </a>
         </header>
 
+        <?php if ($virhe !== '') { ?>
+            <p class="error" role="alert">
+                <span class="material-symbols-rounded">error</span>
+                <?= htmlspecialchars($virhe) ?>
+            </p>
+        <?php } ?>
+
         <section class="card summary">
             <p class="label">Balance</p>
             <p class="balance">€0.00</p>
@@ -45,8 +77,8 @@ $kuukausi = date('F Y');
                 </div>
 
                 <div class="summary-buttons">
-                    <button type="button" class="button button-expense">&minus; Expense</button>
-                    <button type="button" class="button button-income">+ Income</button>
+                    <button type="button" class="button button-expense" id="add-expense">&minus; Expense</button>
+                    <button type="button" class="button button-income" id="add-income">+ Income</button>
                 </div>
             </div>
         </section>
@@ -96,7 +128,45 @@ $kuukausi = date('F Y');
                 </li>
             </ul>
         </section>
-
     </main>
+
+    <!-- Popup form, opened with JavaScript -->
+    <dialog id="transaction-dialog" class="dialog">
+        <form action="php/tallenna.php" method="post" class="transaction-form">
+            <h2 id="dialog-title">New expense</h2>
+
+            <input type="hidden" name="type" id="type-field" value="expense">
+
+            <label class="field">
+                <span class="label">Amount, €</span>
+                <input type="number" name="amount" class="amount-input" min="0.01" step="0.01" placeholder="0.00" required>
+            </label>
+
+            <label class="field">
+                <span class="label">Category</span>
+                <select name="category_id" id="category-field" required>
+                    <?php while ($kategoria = mysqli_fetch_assoc($kategoriat)) { ?>
+                        <option value="<?= $kategoria['id'] ?>" data-type="<?= $kategoria['type'] ?>"><?= htmlspecialchars($kategoria['name']) ?></option>
+                    <?php } ?>
+                </select>
+            </label>
+
+            <label class="field">
+                <span class="label">Name</span>
+                <input type="text" name="name" maxlength="100" placeholder="e.g. Groceries" required>
+            </label>
+
+            <label class="field">
+                <span class="label">Date</span>
+                <input type="date" name="date" value="<?= $tanaan ?>" max="<?= $tanaan ?>" required>
+            </label>
+
+            <div class="dialog-buttons">
+                <button type="button" class="button button-income" id="cancel-button">Cancel</button>
+                <button type="submit" class="button button-expense">Save</button>
+            </div>
+        </form>
+    </dialog>
+    <script src="js/script.js"></script>
 </body>
 </html>

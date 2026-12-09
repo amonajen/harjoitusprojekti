@@ -267,3 +267,85 @@ button {
         min-width: 0;
     }
 }
+
+/* Popup form */
+.dialog {
+    width: 440px;
+    max-width: calc(100% - 32px);
+    padding: 20px 28px 28px;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    background-color: var(--card);
+    color: var(--text);
+}
+
+/* Dark background behind the open popup */
+.dialog::backdrop {
+    background-color: rgba(12, 7, 9, 0.74);
+}
+
+.transaction-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.transaction-form h2 {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+input,
+select {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background-color: var(--page);
+    color: var(--text);
+    font: inherit;
+    color-scheme: dark;
+}
+
+input::placeholder {
+    color: #7d6461;
+}
+
+/* Amount is the first and biggest field */
+.amount-input {
+    height: 56px;
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.dialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+/* Visible frame around the focused element when using the keyboard */
+:focus-visible {
+    outline: 2px solid #d9b3a2;
+    outline-offset: 2px;
+}
+
+/* Error message at the top of the page */
+.error {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid #6e2f2b;
+    border-radius: 12px;
+    background-color: #3a1c1d;
+    color: #f6d3cd;
+}
