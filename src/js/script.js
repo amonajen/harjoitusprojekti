@@ -4,6 +4,7 @@ const dialog = document.getElementById('transaction-dialog');
 const form = dialog.querySelector('form');
 const dialogTitle = document.getElementById('dialog-title');
 const typeField = document.getElementById('type-field');
+const idField = document.getElementById('id-field');
 const categoryField = document.getElementById('category-field');
 
 // Shows only the categories of the given type and selects the first one
@@ -28,6 +29,9 @@ function avaaLomake(tyyppi) {
     form.reset();
     typeField.value = tyyppi;
 
+    // reset() does not empty a hidden field, so it is done here
+    idField.value = '';
+
     if (tyyppi === 'income') {
         dialogTitle.textContent = 'New income';
     } else {
@@ -49,3 +53,27 @@ document.getElementById('add-income').addEventListener('click', function () {
 document.getElementById('cancel-button').addEventListener('click', function () {
     dialog.close();
 });
+
+// Opens the form filled with the data of the transaction
+function avaaMuokkaus(nappi) {
+    avaaLomake(nappi.dataset.type);
+
+    if (nappi.dataset.type === 'income') {
+        dialogTitle.textContent = 'Edit income';
+    } else {
+        dialogTitle.textContent = 'Edit expense';
+    }
+
+    idField.value = nappi.dataset.id;
+    form.elements['amount'].value = nappi.dataset.amount;
+    categoryField.value = nappi.dataset.category;
+    form.elements['name'].value = nappi.dataset.name;
+    form.elements['date'].value = nappi.dataset.date;
+}
+
+// Every pencil button opens its own transaction
+for (const nappi of document.querySelectorAll('.edit-button')) {
+    nappi.addEventListener('click', function () {
+        avaaMuokkaus(nappi);
+    });
+}

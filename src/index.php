@@ -152,7 +152,14 @@ if (is_string($virheavain)) {
                         <?php } else { ?>
                             <p class="amount">&minus;€<?= number_format($tapahtuma['amount'], 2) ?></p>
                         <?php } ?>
-                        <button type="button" class="icon-button" aria-label="Edit">
+                        <!-- The data of the transaction is stored for the edit form -->
+                        <button type="button" class="icon-button edit-button" aria-label="Edit"
+                            data-id="<?= $tapahtuma['id'] ?>"
+                            data-type="<?= $tapahtuma['type'] ?>"
+                            data-amount="<?= $tapahtuma['amount'] ?>"
+                            data-category="<?= $tapahtuma['category_id'] ?>"
+                            data-name="<?= htmlspecialchars($tapahtuma['name']) ?>"
+                            data-date="<?= $tapahtuma['date'] ?>">
                             <span class="material-symbols-rounded">edit</span>
                         </button>
                         <button type="button" class="icon-button" aria-label="Delete">
@@ -173,6 +180,9 @@ if (is_string($virheavain)) {
             <h2 id="dialog-title">New expense</h2>
 
             <input type="hidden" name="type" id="type-field" value="expense">
+
+            <!-- Empty for a new transaction, JavaScript fills it when editing -->
+            <input type="hidden" name="id" id="id-field" value="">
 
             <label class="field">
                 <span class="label">Amount, €</span>
