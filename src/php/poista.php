@@ -8,6 +8,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $id = $_POST['id'] ?? '';
+
+// The month that was open, the page goes back to it
+$kuukausi = $_POST['month'] ?? '';
+
 $virhe = false;
 
 // The number must contain only digits
@@ -31,5 +35,5 @@ if ($virhe) {
     exit();
 }
 
-header('Location: ../index.php', true, 303);
+header('Location: ../index.php?month=' . urlencode($kuukausi), true, 303);
 exit();

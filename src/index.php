@@ -1,8 +1,25 @@
 <?php
 require_once('php/db.php');
 
-// Current month, for example "December 2026"
-$kuukausi = date('F Y');
+// Chosen month from the address, for example index.php?month=2026-11
+$valittu = $_GET['month'] ?? '';
+$paiva = is_string($valittu) ? DateTime::createFromFormat('Y-m-d', $valittu . '-01') : false;
+
+// Without a correct month, or with a future month, the current month is shown
+if (!$paiva || $paiva->format('Y-m') !== $valittu || $valittu > date('Y-m')) {
+    $valittu = date('Y-m');
+}
+
+// First and last day of the month, for example 2026-12-01 and 2026-12-31
+$alku = $valittu . '-01';
+$loppu = date('Y-m-t', strtotime($alku));
+
+// Month for the heading, for example "December 2026"
+$kuukausi = date('F Y', strtotime($alku));
+
+// Months for the arrows
+$edellinen = date('Y-m', strtotime($alku . ' -1 month'));
+$seuraava = date('Y-m', strtotime($alku . ' +1 month'));
 
 // Today, for the date field in the form
 $tanaan = date('Y-m-d');
@@ -14,9 +31,6 @@ if (!$kategoriat) {
     die('Could not load categories.');
 }
 
-// First and last day of the current month, for example 2026-12-01 and 2026-12-31
-$alku = date('Y-m-01');
-$loppu = date('Y-m-t');
 
 // Transactions of the month with their category, newest first
 $stmt = mysqli_prepare($yhteys, "SELECT t.id, t.name, t.amount, t.date, t.category_id, c.type, c.icon, c.color
@@ -86,13 +100,17 @@ if (is_string($virheavain)) {
 <body>
     <main class="page">
 
-        <!-- The arrows start working with the month switcher -->
         <header class="month-nav">
-            <a class="icon-button" aria-label="Previous month">
+            <a class="icon-button" href="index.php?month=<?= $edellinen ?>" aria-label="Previous month">
                 <span class="material-symbols-rounded">chevron_left</span>
             </a>
             <h1><?= $kuukausi ?></h1>
-            <a class="icon-button" aria-label="Next month">
+            <!-- There is no next month after the current month -->
+            <?php if ($valittu < date('Y-m')) { ?>
+                <a class="icon-button" href="index.php?month=<?= $seuraava ?>" aria-label="Next month">
+            <?php } else { ?>
+                <a class="icon-button disabled" aria-label="Next month" aria-disabled="true">
+            <?php } ?>
                 <span class="material-symbols-rounded">chevron_right</span>
             </a>
         </header>
@@ -166,6 +184,7 @@ if (is_string($virheavain)) {
                         <!-- Deleting is a form, so opening a link can not change data -->
                         <form action="php/poista.php" method="post" class="delete-form" data-name="<?= htmlspecialchars($tapahtuma['name']) ?>">
                             <input type="hidden" name="id" value="<?= $tapahtuma['id'] ?>">
+                            <input type="hidden" name="month" value="<?= $valittu ?>">        
                             <button type="submit" class="icon-button" aria-label="Delete">
                                 <span class="material-symbols-rounded">delete</span>
                             </button>

@@ -65,6 +65,17 @@ button {
     color: var(--text);
 }
 
+/* Arrow links without the link underline */
+.month-nav a {
+    text-decoration: none;
+}
+
+/* Next month arrow when the current month is open */
+.month-nav .disabled {
+    opacity: 0.35;
+    pointer-events: none;
+}
+
 /* Buttons with only an icon */
 .icon-button {
     width: 44px;
