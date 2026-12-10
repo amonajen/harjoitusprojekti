@@ -14,6 +14,49 @@ if (!$kategoriat) {
     die('Could not load categories.');
 }
 
+// First and last day of the current month, for example 2026-12-01 and 2026-12-31
+$alku = date('Y-m-01');
+$loppu = date('Y-m-t');
+
+// Transactions of the month with their category, newest first
+$stmt = mysqli_prepare($yhteys, "SELECT t.id, t.name, t.amount, t.date, t.category_id, c.type, c.icon, c.color
+    FROM transactions t
+    JOIN categories c ON c.id = t.category_id
+    WHERE t.date BETWEEN ? AND ?
+    ORDER BY t.date DESC, t.id DESC");
+if ($stmt) {
+    mysqli_stmt_bind_param($stmt, "ss", $alku, $loppu);
+}
+
+if (!$stmt || !mysqli_stmt_execute($stmt)) {
+    die('Could not load transactions.');
+}
+
+$tapahtumat = mysqli_stmt_get_result($stmt);
+
+// Income and expenses of the month, balance at the end of the month
+$stmt = mysqli_prepare($yhteys, "SELECT
+        SUM(CASE WHEN c.type = 'income' AND t.date >= ? THEN t.amount ELSE 0 END) AS income,
+        SUM(CASE WHEN c.type = 'expense' AND t.date >= ? THEN t.amount ELSE 0 END) AS expenses,
+        SUM(CASE WHEN c.type = 'income' THEN t.amount ELSE -t.amount END) AS balance
+    FROM transactions t
+    JOIN categories c ON c.id = t.category_id
+    WHERE t.date <= ?");
+if ($stmt) {
+    mysqli_stmt_bind_param($stmt, "sss", $alku, $alku, $loppu);
+}
+
+if (!$stmt || !mysqli_stmt_execute($stmt)) {
+    die('Could not load totals.');
+}
+
+$summat = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+// SUM gives NULL when there are no rows, then 0 is used
+$tulot = $summat['income'] ?? 0;
+$menot = $summat['expenses'] ?? 0;
+$saldo = $summat['balance'] ?? 0;
+
 // Error messages from php/tallenna.php, the address has only the key
 $virheet = [
     'name' => 'Not saved: name is required and can be at most 100 characters.',
@@ -62,17 +105,18 @@ if (is_string($virheavain)) {
 
         <section class="card summary">
             <p class="label">Balance</p>
-            <p class="balance">€0.00</p>
+            <!-- Minus sign before € when the balance is negative -->
+            <p class="balance"><?= $saldo < 0 ? '&minus;' : '' ?>€<?= number_format(abs($saldo), 2) ?></p>
 
             <div class="summary-bottom">
                 <div class="totals">
                     <div>
                         <p class="label">Income</p>
-                        <p class="total income">€0.00</p>
+                        <p class="total income">€<?= number_format($tulot, 2) ?></p>
                     </div>
                     <div>
                         <p class="label">Expenses</p>
-                        <p class="total">€0.00</p>
+                        <p class="total">€<?= number_format($menot, 2) ?></p>
                     </div>
                 </div>
 
@@ -91,42 +135,35 @@ if (is_string($virheavain)) {
                 </button>
             </div>
 
-            <!-- Sample rows, replaced with database data in the next card -->
+            <!-- One row for each transaction of the month -->
             <ul class="transactions">
-                <li class="transaction">
-                    <span class="category-icon" style="background-color: #bd8482;">
-                        <span class="material-symbols-rounded">restaurant</span>
-                    </span>
-                    <div class="transaction-info">
-                        <p class="transaction-name">Grocery market</p>
-                        <p class="transaction-date">Dec 16</p>
-                    </div>
-                    <p class="amount">&minus;€68.40</p>
-                    <button type="button" class="icon-button" aria-label="Edit">
-                        <span class="material-symbols-rounded">edit</span>
-                    </button>
-                    <button type="button" class="icon-button" aria-label="Delete">
-                        <span class="material-symbols-rounded">delete</span>
-                    </button>
-                </li>
-
-                <li class="transaction">
-                    <span class="category-icon" style="background-color: #bce1b1;">
-                        <span class="material-symbols-rounded">work</span>
-                    </span>
-                    <div class="transaction-info">
-                        <p class="transaction-name">Monthly salary</p>
-                        <p class="transaction-date">Dec 1</p>
-                    </div>
-                    <p class="amount income">+€3,200.00</p>
-                    <button type="button" class="icon-button" aria-label="Edit">
-                        <span class="material-symbols-rounded">edit</span>
-                    </button>
-                    <button type="button" class="icon-button" aria-label="Delete">
-                        <span class="material-symbols-rounded">delete</span>
-                    </button>
-                </li>
+                <?php while ($tapahtuma = mysqli_fetch_assoc($tapahtumat)) { ?>
+                    <li class="transaction">
+                        <span class="category-icon" style="background-color: <?= htmlspecialchars($tapahtuma['color']) ?>;">
+                            <span class="material-symbols-rounded"><?= htmlspecialchars($tapahtuma['icon']) ?></span>
+                        </span>
+                        <div class="transaction-info">
+                            <p class="transaction-name"><?= htmlspecialchars($tapahtuma['name']) ?></p>
+                            <p class="transaction-date"><?= date('M j', strtotime($tapahtuma['date'])) ?></p>
+                        </div>
+                        <!-- Income is green with a plus, expense has a minus -->
+                        <?php if ($tapahtuma['type'] === 'income') { ?>
+                            <p class="amount income">+€<?= number_format($tapahtuma['amount'], 2) ?></p>
+                        <?php } else { ?>
+                            <p class="amount">&minus;€<?= number_format($tapahtuma['amount'], 2) ?></p>
+                        <?php } ?>
+                        <button type="button" class="icon-button" aria-label="Edit">
+                            <span class="material-symbols-rounded">edit</span>
+                        </button>
+                        <button type="button" class="icon-button" aria-label="Delete">
+                            <span class="material-symbols-rounded">delete</span>
+                        </button>
+                    </li>
+                <?php } ?>
             </ul>
+            <?php if (mysqli_num_rows($tapahtumat) === 0) { ?>
+                <p class="empty">No transactions this month.</p>
+            <?php } ?>
         </section>
     </main>
 

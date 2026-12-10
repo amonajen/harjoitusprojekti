@@ -349,3 +349,12 @@ input::placeholder {
     background-color: #3a1c1d;
     color: #f6d3cd;
 }
+
+/* Text when the month has no transactions */
+.empty {
+    margin-top: 8px;
+    padding: 48px 0 40px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--muted);
+}
