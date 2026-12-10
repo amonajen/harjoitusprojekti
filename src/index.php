@@ -64,6 +64,7 @@ $virheet = [
     'date' => 'Not saved: date must be a real date and not in the future.',
     'category' => 'Not saved: choose a category of the right type.',
     'save' => 'Not saved: database error, try again.',
+    'delete' => 'Not deleted: database error, try again.',
 ];
 
 $virheavain = $_GET['virhe'] ?? '';
@@ -162,9 +163,13 @@ if (is_string($virheavain)) {
                             data-date="<?= $tapahtuma['date'] ?>">
                             <span class="material-symbols-rounded">edit</span>
                         </button>
-                        <button type="button" class="icon-button" aria-label="Delete">
-                            <span class="material-symbols-rounded">delete</span>
-                        </button>
+                        <!-- Deleting is a form, so opening a link can not change data -->
+                        <form action="php/poista.php" method="post" class="delete-form" data-name="<?= htmlspecialchars($tapahtuma['name']) ?>">
+                            <input type="hidden" name="id" value="<?= $tapahtuma['id'] ?>">
+                            <button type="submit" class="icon-button" aria-label="Delete">
+                                <span class="material-symbols-rounded">delete</span>
+                            </button>
+                        </form>
                     </li>
                 <?php } ?>
             </ul>

@@ -77,3 +77,12 @@ for (const nappi of document.querySelectorAll('.edit-button')) {
         avaaMuokkaus(nappi);
     });
 }
+
+// Asks before deleting, Cancel stops sending the form
+for (const poistolomake of document.querySelectorAll('.delete-form')) {
+    poistolomake.addEventListener('submit', function (event) {
+        if (!confirm('Delete ' + poistolomake.dataset.name + '?')) {
+            event.preventDefault();
+        }
+    });
+}
