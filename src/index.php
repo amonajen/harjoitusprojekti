@@ -81,7 +81,7 @@ if (is_string($virheavain)) {
     <title>Finance Tracker</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=<?= filemtime(__DIR__ . '/css/style.css') ?>">
 </head>
 <body>
     <main class="page">
@@ -219,6 +219,7 @@ if (is_string($virheavain)) {
             </div>
         </form>
     </dialog>
-    <script src="js/script.js"></script>
+    <!-- ?v= changes when the file changes, so the browser does not use an old copy -->
+    <script src="js/script.js?v=<?= filemtime(__DIR__ . '/js/script.js') ?>"></script>
 </body>
 </html>
