@@ -33,3 +33,22 @@
 
 **Ongelmat ja ratkaisut:**
 - Tallennuksen jälkeen tapahtumat eivät näkyneet sivulla. Selvitin, että kyse ei ole virheestä, koska sivu ei vielä lue transactions-taulua. Tämä toteutetaan myöhemmin.
+
+## To 10.12.
+**Tunnit:** 3
+
+**Mitä tein:**
+- Toin pääsivulle valitun kuukauden tapahtumalistan tietokannasta kategorian kuvakkeen ja värin kanssa. Jos tapahtumia ei ole, näkyy ”No transactions this month.”.
+- Saldo sekä kuukauden tulot ja menot lasketaan yhdellä SQL-kyselyllä. Saldo näytetään valitun kuukauden viimeisen päivän mukaan.
+- Tein tapahtumien muokkaamisen: kynäkuvake avaa saman lomakkeen valmiiksi täytettynä tapahtuman tiedoilla. Toteutin sen yhteisellä tallenna.php-tiedostolla: se tekee `UPDATE`-kyselyn, jos lomakkeessa on olemassa olevan tapahtuman numero, ja `INSERT`-kyselyn, jos numero on tyhjä eli tapahtuma on uusi.
+- Tein tapahtumien poistamisen: roskakori lähettää lomakkeen POST-metodilla uuteen tiedostoon php/poista.php, ja ennen poistoa selain kysyy vahvistuksen.
+- Tein kuukauden vaihtamisen nuolilla. Kuukausi välitetään sivun osoitteessa (`index.php?month=2026-11`), eikä tuleviin kuukausiin voi siirtyä.
+
+**Mitä opin:**
+- `SUM(CASE WHEN ... THEN ... ELSE ... END)` -rakenteella voi laskea yhdessä kyselyssä monta summaa eri ehdoilla.
+- Sama lomake ja sama PHP-tiedosto voivat sekä lisätä että muuttaa tietoja: ratkaisevaa on, onko lomakkeessa tietueen numero.
+- `form.reset()` ei tyhjennä piilokenttiä, jos JavaScript on muuttanut niiden arvoa. Ne täytyy tyhjentää erikseen, muuten uusi tietue voisi korvata vanhan.
+- Viereiset kuukaudet kannattaa laskea kuukauden ensimmäisestä päivästä: 31. päivästä laskettuna ”miinus kuukausi” voi hypätä väärään kuukauteen.
+
+**Ongelmat ja ratkaisut:**
+- Kun olin muuttanut script.js-tiedostoa, muokkauspainike ei avannut lomaketta, eikä tavallinen F5 auttanut. Syy: selain käytti välimuistiin tallennettua vanhaa versiota tiedostosta. Ensin auttoi Ctrl+F5, ja sen jälkeen lisäsin CSS- ja JS-tiedostojen osoitteisiin tiedoston muokkausajan (`filemtime`). Nyt selain lataa uuden version itse.
