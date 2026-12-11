@@ -52,3 +52,17 @@
 
 **Ongelmat ja ratkaisut:**
 - Kun olin muuttanut script.js-tiedostoa, muokkauspainike ei avannut lomaketta, eikä tavallinen F5 auttanut. Syy: selain käytti välimuistiin tallennettua vanhaa versiota tiedostosta. Ensin auttoi Ctrl+F5, ja sen jälkeen lisäsin CSS- ja JS-tiedostojen osoitteisiin tiedoston muokkausajan (`filemtime`). Nyt selain lataa uuden version itse.
+
+## Pe 11.12.
+**Tunnit:** 3
+
+**Mitä tein:**
+- Tein tapahtumien suodatuksen tyypin (tulot tai menot) ja kategorian mukaan.
+- Täytin testitaulukon ensimmäisen puoliskon (docs/testaus).
+- Tein kuukauden menoista rengaskaavion kategorioittain. Kaaviossa on selite ja summat.
+
+**Mitä opin:**
+- Rengaskaavion voi tehdä pelkällä CSS:llä ilman kirjastoja.
+
+**Ongelmat ja ratkaisut:**
+- Mietin, mitä tapahtuu, jos osoitteeseen kirjoittaa käsin tyypin tai kategorian, jota ei ole olemassa, esimerkiksi `type=bogus` tai `category=99`. Jotta sivu ei menisi rikki eikä näyttäisi PHP:n varoituksia, tein tarkistuksen: tällaiset arvot jätetään huomiotta, ja sivulla näkyy tavallinen lista.
