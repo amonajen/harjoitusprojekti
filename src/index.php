@@ -106,6 +106,38 @@ $tulot = $summat['income'] ?? 0;
 $menot = $summat['expenses'] ?? 0;
 $saldo = $summat['balance'] ?? 0;
 
+// Expenses of the month by category for the chart, biggest first
+$stmt = mysqli_prepare($yhteys, "SELECT c.name, c.icon, c.color, SUM(t.amount) AS total
+    FROM transactions t
+    JOIN categories c ON c.id = t.category_id
+    WHERE c.type = 'expense' AND t.date BETWEEN ? AND ?
+    GROUP BY c.id, c.name, c.icon, c.color
+    ORDER BY total DESC");
+if ($stmt) {
+    mysqli_stmt_bind_param($stmt, "ss", $alku, $loppu);
+}
+
+if (!$stmt || !mysqli_stmt_execute($stmt)) {
+    die('Could not load the chart.');
+}
+
+$kaavio = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
+
+// Each category gets its share of the ring, for example "#ba807e 0% 62.5%, #8fb5a0 62.5% 100%"
+$osat = [];
+$kuvaus = [];
+$alku_prosentti = 0;
+foreach ($kaavio as $rivi) {
+    $loppu_prosentti = $alku_prosentti + $rivi['total'] / $menot * 100;
+    $osat[] = $rivi['color'] . ' ' . round($alku_prosentti, 2) . '% ' . round($loppu_prosentti, 2) . '%';
+    $kuvaus[] = $rivi['name'] . ' €' . number_format($rivi['total'], 2);
+    $alku_prosentti = $loppu_prosentti;
+}
+$renkaan_varit = implode(', ', $osat);
+
+// The chart as text for screen readers, for example "Expenses by category: Food €80.90, ..."
+$kaavion_teksti = 'Expenses by category: ' . implode(', ', $kuvaus);
+
 // Error messages from php/tallenna.php, the address has only the key
 $virheet = [
     'name' => 'Not saved: name is required and can be at most 100 characters.',
@@ -157,125 +189,163 @@ if (is_string($virheavain)) {
             </p>
         <?php } ?>
 
-        <section class="card summary">
-            <p class="label">Balance</p>
-            <!-- Minus sign before € when the balance is negative -->
-            <p class="balance"><?= $saldo < 0 ? '&minus;' : '' ?>€<?= number_format(abs($saldo), 2) ?></p>
+        <!-- Two columns on a computer: the month on the left, the chart on the right -->
+        <div class="columns">
+            <div class="main-column">
+                <section class="card summary">
+                    <p class="label">Balance</p>
+                    <!-- Minus sign before € when the balance is negative -->
+                    <p class="balance"><?= $saldo < 0 ? '&minus;' : '' ?>€<?= number_format(abs($saldo), 2) ?></p>
 
-            <div class="summary-bottom">
-                <div class="totals">
-                    <div>
-                        <p class="label">Income</p>
-                        <p class="total income">€<?= number_format($tulot, 2) ?></p>
-                    </div>
-                    <div>
-                        <p class="label">Expenses</p>
-                        <p class="total">€<?= number_format($menot, 2) ?></p>
-                    </div>
-                </div>
-
-                <div class="summary-buttons">
-                    <button type="button" class="button button-expense" id="add-expense">&minus; Expense</button>
-                    <button type="button" class="button button-income" id="add-income">+ Income</button>
-                </div>
-            </div>
-        </section>
-
-        <section class="card">
-            <div class="card-header">
-                <h2>Transactions</h2>
-                <button type="button" class="icon-button" id="filter-button" aria-label="Filter">
-                    <span class="material-symbols-rounded">filter_list</span>
-                </button>
-                <!-- The filter that is on, the cross removes it -->
-                <?php if ($merkki !== '') { ?>
-                    <a class="chip" href="index.php?month=<?= $valittu ?>" aria-label="Clear filter <?= htmlspecialchars($merkki) ?>">
-                        <?= htmlspecialchars($merkki) ?>
-                        <span class="material-symbols-rounded">close</span>
-                    </a>
-                <?php } ?>
-            </div>
-
-            <!-- Filter panel, the filter button opens it -->
-            <div class="filter-panel" id="filter-panel" hidden>
-                <div class="field">
-                    <span class="label">Type</span>
-                    <div class="pills">
-                        <a class="pill<?= $tyyppi === '' ? ' selected' : '' ?>" href="index.php?month=<?= $valittu ?>">All</a>
-                        <a class="pill<?= $tyyppi === 'income' ? ' selected' : '' ?>" href="index.php?month=<?= $valittu ?>&amp;type=income">Income</a>
-                        <a class="pill<?= $tyyppi === 'expense' ? ' selected' : '' ?>" href="index.php?month=<?= $valittu ?>&amp;type=expense">Expenses</a>
-                    </div>
-                </div>
-
-                <!-- JavaScript sends this form as soon as a category is chosen -->
-                <form action="index.php" method="get" class="category-filter" id="category-filter">
-                    <input type="hidden" name="month" value="<?= $valittu ?>">
-                    <label class="field">
-                        <span class="label">Category</span>
-                        <select name="category">
-                            <option value="">All categories</option>
-                            <optgroup label="Expenses">
-                                <?php foreach ($kategoriat as $kategoria) { ?>
-                                    <?php if ($kategoria['type'] === 'expense') { ?>
-                                        <option value="<?= $kategoria['id'] ?>"<?= $kategoria['id'] === $kategoria_id ? ' selected' : '' ?>><?= htmlspecialchars($kategoria['name']) ?></option>
-                                    <?php } ?>
-                                <?php } ?>
-                            </optgroup>
-                            <optgroup label="Income">
-                                <?php foreach ($kategoriat as $kategoria) { ?>
-                                    <?php if ($kategoria['type'] === 'income') { ?>
-                                        <option value="<?= $kategoria['id'] ?>"<?= $kategoria['id'] === $kategoria_id ? ' selected' : '' ?>><?= htmlspecialchars($kategoria['name']) ?></option>
-                                    <?php } ?>
-                                <?php } ?>
-                            </optgroup>
-                        </select>
-                    </label>
-                </form>
-            </div>
-
-            <!-- One row for each transaction of the month -->
-            <ul class="transactions">
-                <?php while ($tapahtuma = mysqli_fetch_assoc($tapahtumat)) { ?>
-                    <li class="transaction">
-                        <span class="category-icon" style="background-color: <?= htmlspecialchars($tapahtuma['color']) ?>;">
-                            <span class="material-symbols-rounded"><?= htmlspecialchars($tapahtuma['icon']) ?></span>
-                        </span>
-                        <div class="transaction-info">
-                            <p class="transaction-name"><?= htmlspecialchars($tapahtuma['name']) ?></p>
-                            <p class="transaction-date"><?= date('M j', strtotime($tapahtuma['date'])) ?></p>
+                    <div class="summary-bottom">
+                        <div class="totals">
+                            <div>
+                                <p class="label">Income</p>
+                                <p class="total income">€<?= number_format($tulot, 2) ?></p>
+                            </div>
+                            <div>
+                                <p class="label">Expenses</p>
+                                <p class="total">€<?= number_format($menot, 2) ?></p>
+                            </div>
                         </div>
-                        <!-- Income is green with a plus, expense has a minus -->
-                        <?php if ($tapahtuma['type'] === 'income') { ?>
-                            <p class="amount income">+€<?= number_format($tapahtuma['amount'], 2) ?></p>
-                        <?php } else { ?>
-                            <p class="amount">&minus;€<?= number_format($tapahtuma['amount'], 2) ?></p>
-                        <?php } ?>
-                        <!-- The data of the transaction is stored for the edit form -->
-                        <button type="button" class="icon-button edit-button" aria-label="Edit"
-                            data-id="<?= $tapahtuma['id'] ?>"
-                            data-type="<?= $tapahtuma['type'] ?>"
-                            data-amount="<?= $tapahtuma['amount'] ?>"
-                            data-category="<?= $tapahtuma['category_id'] ?>"
-                            data-name="<?= htmlspecialchars($tapahtuma['name']) ?>"
-                            data-date="<?= $tapahtuma['date'] ?>">
-                            <span class="material-symbols-rounded">edit</span>
+
+                        <div class="summary-buttons">
+                            <button type="button" class="button button-expense" id="add-expense">&minus; Expense</button>
+                            <button type="button" class="button button-income" id="add-income">+ Income</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <h2>Transactions</h2>
+                        <button type="button" class="icon-button" id="filter-button" aria-label="Filter">
+                            <span class="material-symbols-rounded">filter_list</span>
                         </button>
-                        <!-- Deleting is a form, so opening a link can not change data -->
-                        <form action="php/poista.php" method="post" class="delete-form" data-name="<?= htmlspecialchars($tapahtuma['name']) ?>">
-                            <input type="hidden" name="id" value="<?= $tapahtuma['id'] ?>">
+                        <!-- The filter that is on, the cross removes it -->
+                        <?php if ($merkki !== '') { ?>
+                            <a class="chip" href="index.php?month=<?= $valittu ?>" aria-label="Clear filter <?= htmlspecialchars($merkki) ?>">
+                                <?= htmlspecialchars($merkki) ?>
+                                <span class="material-symbols-rounded">close</span>
+                            </a>
+                        <?php } ?>
+                    </div>
+
+                    <!-- Filter panel, the filter button opens it -->
+                    <div class="filter-panel" id="filter-panel" hidden>
+                        <div class="field">
+                            <span class="label">Type</span>
+                            <div class="pills">
+                                <a class="pill<?= $tyyppi === '' ? ' selected' : '' ?>" href="index.php?month=<?= $valittu ?>">All</a>
+                                <a class="pill<?= $tyyppi === 'income' ? ' selected' : '' ?>" href="index.php?month=<?= $valittu ?>&amp;type=income">Income</a>
+                                <a class="pill<?= $tyyppi === 'expense' ? ' selected' : '' ?>" href="index.php?month=<?= $valittu ?>&amp;type=expense">Expenses</a>
+                            </div>
+                        </div>
+
+                        <!-- JavaScript sends this form as soon as a category is chosen -->
+                        <form action="index.php" method="get" class="category-filter" id="category-filter">
                             <input type="hidden" name="month" value="<?= $valittu ?>">
-                            <button type="submit" class="icon-button" aria-label="Delete">
-                                <span class="material-symbols-rounded">delete</span>
-                            </button>
+                            <label class="field">
+                                <span class="label">Category</span>
+                                <select name="category">
+                                    <option value="">All categories</option>
+                                    <optgroup label="Expenses">
+                                        <?php foreach ($kategoriat as $kategoria) { ?>
+                                            <?php if ($kategoria['type'] === 'expense') { ?>
+                                                <option value="<?= $kategoria['id'] ?>"<?= $kategoria['id'] === $kategoria_id ? ' selected' : '' ?>><?= htmlspecialchars($kategoria['name']) ?></option>
+                                            <?php } ?>
+                                        <?php } ?>
+                                    </optgroup>
+                                    <optgroup label="Income">
+                                        <?php foreach ($kategoriat as $kategoria) { ?>
+                                            <?php if ($kategoria['type'] === 'income') { ?>
+                                                <option value="<?= $kategoria['id'] ?>"<?= $kategoria['id'] === $kategoria_id ? ' selected' : '' ?>><?= htmlspecialchars($kategoria['name']) ?></option>
+                                            <?php } ?>
+                                        <?php } ?>
+                                    </optgroup>
+                                </select>
+                            </label>
                         </form>
-                    </li>
-                <?php } ?>
-            </ul>
-            <?php if (mysqli_num_rows($tapahtumat) === 0) { ?>
-                <!-- With a filter on, the text says that nothing matched -->
-                <p class="empty"><?= $merkki !== '' ? 'No transactions match the filter.' : 'No transactions this month.' ?></p>
-            <?php } ?>
-        </section>
+                    </div>
+
+                    <!-- One row for each transaction of the month -->
+                    <ul class="transactions">
+                        <?php while ($tapahtuma = mysqli_fetch_assoc($tapahtumat)) { ?>
+                            <li class="transaction">
+                                <span class="category-icon" style="background-color: <?= htmlspecialchars($tapahtuma['color']) ?>;">
+                                    <span class="material-symbols-rounded"><?= htmlspecialchars($tapahtuma['icon']) ?></span>
+                                </span>
+                                <div class="transaction-info">
+                                    <p class="transaction-name"><?= htmlspecialchars($tapahtuma['name']) ?></p>
+                                    <p class="transaction-date"><?= date('M j', strtotime($tapahtuma['date'])) ?></p>
+                                </div>
+                                <!-- Income is green with a plus, expense has a minus -->
+                                <?php if ($tapahtuma['type'] === 'income') { ?>
+                                    <p class="amount income">+€<?= number_format($tapahtuma['amount'], 2) ?></p>
+                                <?php } else { ?>
+                                    <p class="amount">&minus;€<?= number_format($tapahtuma['amount'], 2) ?></p>
+                                <?php } ?>
+                                <!-- The data of the transaction is stored for the edit form -->
+                                <button type="button" class="icon-button edit-button" aria-label="Edit"
+                                    data-id="<?= $tapahtuma['id'] ?>"
+                                    data-type="<?= $tapahtuma['type'] ?>"
+                                    data-amount="<?= $tapahtuma['amount'] ?>"
+                                    data-category="<?= $tapahtuma['category_id'] ?>"
+                                    data-name="<?= htmlspecialchars($tapahtuma['name']) ?>"
+                                    data-date="<?= $tapahtuma['date'] ?>">
+                                    <span class="material-symbols-rounded">edit</span>
+                                </button>
+                                <!-- Deleting is a form, so opening a link can not change data -->
+                                <form action="php/poista.php" method="post" class="delete-form" data-name="<?= htmlspecialchars($tapahtuma['name']) ?>">
+                                    <input type="hidden" name="id" value="<?= $tapahtuma['id'] ?>">
+                                    <input type="hidden" name="month" value="<?= $valittu ?>">
+                                    <button type="submit" class="icon-button" aria-label="Delete">
+                                        <span class="material-symbols-rounded">delete</span>
+                                    </button>
+                                </form>
+                            </li>
+                        <?php } ?>
+                    </ul>
+                    <?php if (mysqli_num_rows($tapahtumat) === 0) { ?>
+                        <!-- With a filter on, the text says that nothing matched -->
+                        <p class="empty"><?= $merkki !== '' ? 'No transactions match the filter.' : 'No transactions this month.' ?></p>
+                    <?php } ?>
+                </section>
+            </div>
+
+            <aside class="side-column">
+                <!-- Expenses of the month by category -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2>Expenses by category</h2>
+                    </div>
+                    <?php if (count($kaavio) > 0) { ?>
+                        <div class="chart">
+                            <!-- A round block, PHP gives its background the colors of the categories -->
+                            <div class="donut" role="img" aria-label="<?= htmlspecialchars($kaavion_teksti) ?>" style="background: conic-gradient(<?= htmlspecialchars($renkaan_varit) ?>);">
+                                <div class="donut-hole">
+                                    <span class="label">Total</span>
+                                    <span class="donut-total">€<?= number_format($menot, 2) ?></span>
+                                </div>
+                            </div>
+                            <ul class="legend">
+                                <?php foreach ($kaavio as $rivi) { ?>
+                                    <li>
+                                        <span class="category-icon" style="background-color: <?= htmlspecialchars($rivi['color']) ?>;">
+                                            <span class="material-symbols-rounded"><?= htmlspecialchars($rivi['icon']) ?></span>
+                                        </span>
+                                        <span class="legend-name"><?= htmlspecialchars($rivi['name']) ?></span>
+                                        <span class="legend-amount">€<?= number_format($rivi['total'], 2) ?></span>
+                                    </li>
+                                <?php } ?>
+                            </ul>
+                        </div>
+                    <?php } else { ?>
+                        <p class="empty">No expenses this month.</p>
+                    <?php } ?>
+                </section>
+            </aside>
+        </div>
     </main>
 
     <!-- Popup form, opened with JavaScript -->
