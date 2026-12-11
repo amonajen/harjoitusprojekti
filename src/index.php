@@ -24,22 +24,57 @@ $seuraava = date('Y-m', strtotime($alku . ' +1 month'));
 // Today, for the date field in the form
 $tanaan = date('Y-m-d');
 
-// Categories for the form
-$kategoriat = mysqli_query($yhteys, "SELECT id, name, type FROM categories ORDER BY id");
+// Categories for the form and the filter
+$tulos = mysqli_query($yhteys, "SELECT id, name, type FROM categories ORDER BY id");
 
-if (!$kategoriat) {
+if (!$tulos) {
     die('Could not load categories.');
 }
 
+// All rows into an array, so the categories can be gone through more than once
+$kategoriat = mysqli_fetch_all($tulos, MYSQLI_ASSOC);
 
-// Transactions of the month with their category, newest first
+// Type filter from the address, for example &type=expense
+$tyyppi = $_GET['type'] ?? '';
+if ($tyyppi !== 'income' && $tyyppi !== 'expense') {
+    $tyyppi = '';
+}
+
+// Category filter, for example &category=1, only an existing category is accepted
+$kategoria_id = $_GET['category'] ?? '';
+$kategoria_nimi = '';
+foreach ($kategoriat as $kategoria) {
+    if ($kategoria['id'] === $kategoria_id) {
+        $kategoria_nimi = $kategoria['name'];
+    }
+}
+if ($kategoria_nimi === '') {
+    $kategoria_id = '';
+}
+
+// Text of the filter chip and the filter part of the arrow links
+$merkki = '';
+$suodatin_osoite = '';
+if ($kategoria_id !== '') {
+    // Only one filter at a time, the category is used instead of the type
+    $tyyppi = '';
+    $merkki = $kategoria_nimi;
+    $suodatin_osoite = '&amp;category=' . $kategoria_id;
+} elseif ($tyyppi !== '') {
+    $merkki = $tyyppi === 'income' ? 'Income' : 'Expenses';
+    $suodatin_osoite = '&amp;type=' . $tyyppi;
+}
+
+// Transactions of the month with their category, newest first, only the filtered ones.
 $stmt = mysqli_prepare($yhteys, "SELECT t.id, t.name, t.amount, t.date, t.category_id, c.type, c.icon, c.color
     FROM transactions t
     JOIN categories c ON c.id = t.category_id
     WHERE t.date BETWEEN ? AND ?
+        AND (? = '' OR c.type = ?)
+        AND (? = '' OR t.category_id = ?)
     ORDER BY t.date DESC, t.id DESC");
 if ($stmt) {
-    mysqli_stmt_bind_param($stmt, "ss", $alku, $loppu);
+    mysqli_stmt_bind_param($stmt, "ssssss", $alku, $loppu, $tyyppi, $tyyppi, $kategoria_id, $kategoria_id);
 }
 
 if (!$stmt || !mysqli_stmt_execute($stmt)) {
@@ -101,13 +136,13 @@ if (is_string($virheavain)) {
     <main class="page">
 
         <header class="month-nav">
-            <a class="icon-button" href="index.php?month=<?= $edellinen ?>" aria-label="Previous month">
+            <a class="icon-button" href="index.php?month=<?= $edellinen . $suodatin_osoite ?>" aria-label="Previous month">
                 <span class="material-symbols-rounded">chevron_left</span>
             </a>
             <h1><?= $kuukausi ?></h1>
             <!-- There is no next month after the current month -->
             <?php if ($valittu < date('Y-m')) { ?>
-                <a class="icon-button" href="index.php?month=<?= $seuraava ?>" aria-label="Next month">
+                <a class="icon-button" href="index.php?month=<?= $seuraava . $suodatin_osoite ?>" aria-label="Next month">
             <?php } else { ?>
                 <a class="icon-button disabled" aria-label="Next month" aria-disabled="true">
             <?php } ?>
@@ -149,9 +184,53 @@ if (is_string($virheavain)) {
         <section class="card">
             <div class="card-header">
                 <h2>Transactions</h2>
-                <button type="button" class="icon-button" aria-label="Filter">
+                <button type="button" class="icon-button" id="filter-button" aria-label="Filter">
                     <span class="material-symbols-rounded">filter_list</span>
                 </button>
+                <!-- The filter that is on, the cross removes it -->
+                <?php if ($merkki !== '') { ?>
+                    <a class="chip" href="index.php?month=<?= $valittu ?>" aria-label="Clear filter <?= htmlspecialchars($merkki) ?>">
+                        <?= htmlspecialchars($merkki) ?>
+                        <span class="material-symbols-rounded">close</span>
+                    </a>
+                <?php } ?>
+            </div>
+
+            <!-- Filter panel, the filter button opens it -->
+            <div class="filter-panel" id="filter-panel" hidden>
+                <div class="field">
+                    <span class="label">Type</span>
+                    <div class="pills">
+                        <a class="pill<?= $tyyppi === '' ? ' selected' : '' ?>" href="index.php?month=<?= $valittu ?>">All</a>
+                        <a class="pill<?= $tyyppi === 'income' ? ' selected' : '' ?>" href="index.php?month=<?= $valittu ?>&amp;type=income">Income</a>
+                        <a class="pill<?= $tyyppi === 'expense' ? ' selected' : '' ?>" href="index.php?month=<?= $valittu ?>&amp;type=expense">Expenses</a>
+                    </div>
+                </div>
+
+                <!-- JavaScript sends this form as soon as a category is chosen -->
+                <form action="index.php" method="get" class="category-filter" id="category-filter">
+                    <input type="hidden" name="month" value="<?= $valittu ?>">
+                    <label class="field">
+                        <span class="label">Category</span>
+                        <select name="category">
+                            <option value="">All categories</option>
+                            <optgroup label="Expenses">
+                                <?php foreach ($kategoriat as $kategoria) { ?>
+                                    <?php if ($kategoria['type'] === 'expense') { ?>
+                                        <option value="<?= $kategoria['id'] ?>"<?= $kategoria['id'] === $kategoria_id ? ' selected' : '' ?>><?= htmlspecialchars($kategoria['name']) ?></option>
+                                    <?php } ?>
+                                <?php } ?>
+                            </optgroup>
+                            <optgroup label="Income">
+                                <?php foreach ($kategoriat as $kategoria) { ?>
+                                    <?php if ($kategoria['type'] === 'income') { ?>
+                                        <option value="<?= $kategoria['id'] ?>"<?= $kategoria['id'] === $kategoria_id ? ' selected' : '' ?>><?= htmlspecialchars($kategoria['name']) ?></option>
+                                    <?php } ?>
+                                <?php } ?>
+                            </optgroup>
+                        </select>
+                    </label>
+                </form>
             </div>
 
             <!-- One row for each transaction of the month -->
@@ -184,7 +263,7 @@ if (is_string($virheavain)) {
                         <!-- Deleting is a form, so opening a link can not change data -->
                         <form action="php/poista.php" method="post" class="delete-form" data-name="<?= htmlspecialchars($tapahtuma['name']) ?>">
                             <input type="hidden" name="id" value="<?= $tapahtuma['id'] ?>">
-                            <input type="hidden" name="month" value="<?= $valittu ?>">        
+                            <input type="hidden" name="month" value="<?= $valittu ?>">
                             <button type="submit" class="icon-button" aria-label="Delete">
                                 <span class="material-symbols-rounded">delete</span>
                             </button>
@@ -193,7 +272,8 @@ if (is_string($virheavain)) {
                 <?php } ?>
             </ul>
             <?php if (mysqli_num_rows($tapahtumat) === 0) { ?>
-                <p class="empty">No transactions this month.</p>
+                <!-- With a filter on, the text says that nothing matched -->
+                <p class="empty"><?= $merkki !== '' ? 'No transactions match the filter.' : 'No transactions this month.' ?></p>
             <?php } ?>
         </section>
     </main>
@@ -216,7 +296,7 @@ if (is_string($virheavain)) {
             <label class="field">
                 <span class="label">Category</span>
                 <select name="category_id" id="category-field" required>
-                    <?php while ($kategoria = mysqli_fetch_assoc($kategoriat)) { ?>
+                    <?php foreach ($kategoriat as $kategoria) { ?>
                         <option value="<?= $kategoria['id'] ?>" data-type="<?= $kategoria['type'] ?>"><?= htmlspecialchars($kategoria['name']) ?></option>
                     <?php } ?>
                 </select>

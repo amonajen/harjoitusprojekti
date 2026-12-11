@@ -86,3 +86,17 @@ for (const poistolomake of document.querySelectorAll('.delete-form')) {
         }
     });
 }
+
+// Filter button opens and closes the filter panel
+const filterPanel = document.getElementById('filter-panel');
+
+document.getElementById('filter-button').addEventListener('click', function () {
+    filterPanel.hidden = !filterPanel.hidden;
+});
+
+// Choosing a category shows the filtered list at once
+const categoryFilter = document.getElementById('category-filter');
+
+categoryFilter.addEventListener('change', function () {
+    categoryFilter.submit();
+});

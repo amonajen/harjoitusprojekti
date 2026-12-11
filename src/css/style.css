@@ -369,3 +369,75 @@ input::placeholder {
     text-align: center;
     color: var(--muted);
 }
+
+/* Filter that is on, next to the filter button */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 8px 0 12px;
+    border: 1px solid #79524f;
+    border-radius: 999px;
+    background-color: #2a1d20;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.chip .material-symbols-rounded {
+    font-size: 16px;
+}
+
+/* Filter panel */
+.filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px 24px;
+    margin: 8px 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background-color: var(--page);
+}
+
+/* display: flex above would show the panel even when it is hidden */
+.filter-panel[hidden] {
+    display: none;
+}
+
+/* Type choices side by side in one frame */
+.pills {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 16px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.pill:hover {
+    background-color: var(--hover);
+    color: var(--text);
+}
+
+.pill.selected {
+    background-color: var(--accent);
+    color: var(--page);
+}
+
+.category-filter {
+    flex: 1 1 220px;
+    max-width: 280px;
+}
