@@ -66,3 +66,4 @@
 
 **Ongelmat ja ratkaisut:**
 - Mietin, mitä tapahtuu, jos osoitteeseen kirjoittaa käsin tyypin tai kategorian, jota ei ole olemassa, esimerkiksi `type=bogus` tai `category=99`. Jotta sivu ei menisi rikki eikä näyttäisi PHP:n varoituksia, tein tarkistuksen: tällaiset arvot jätetään huomiotta, ja sivulla näkyy tavallinen lista.
+  
