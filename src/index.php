@@ -138,7 +138,26 @@ $renkaan_varit = implode(', ', $osat);
 // The chart as text for screen readers, for example "Expenses by category: Food €80.90, ..."
 $kaavion_teksti = 'Expenses by category: ' . implode(', ', $kuvaus);
 
-// Error messages from php/tallenna.php, the address has only the key
+// Budget of the month, null when it has not been set
+$stmt = mysqli_prepare($yhteys, "SELECT amount FROM budgets WHERE month = ?");
+if ($stmt) {
+    mysqli_stmt_bind_param($stmt, "s", $valittu);
+}
+
+if (!$stmt || !mysqli_stmt_execute($stmt)) {
+    die('Could not load the budget.');
+}
+
+$budjettirivi = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+$budjetti = $budjettirivi['amount'] ?? null;
+
+// Used part of the budget in percent, the bar is at most full
+if ($budjetti !== null) {
+    $kaytetty = min(100, $menot / $budjetti * 100);
+    $ylitys = $menot > $budjetti;
+}
+
+// Error messages from php/tallenna.php, poista.php and budjetti.php, the address has only the key
 $virheet = [
     'name' => 'Not saved: name is required and can be at most 100 characters.',
     'amount' => 'Not saved: amount must be greater than 0.',
@@ -146,6 +165,7 @@ $virheet = [
     'category' => 'Not saved: choose a category of the right type.',
     'save' => 'Not saved: database error, try again.',
     'delete' => 'Not deleted: database error, try again.',
+    'budget' => 'Budget not saved: amount must be at least 0.01.',
 ];
 
 $virheavain = $_GET['virhe'] ?? '';
@@ -344,6 +364,36 @@ if (is_string($virheavain)) {
                         <p class="empty">No expenses this month.</p>
                     <?php } ?>
                 </section>
+
+                <!-- Budget of the month -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2>Budget</h2>
+                        <span class="label budget-month"><?= $kuukausi ?></span>
+                    </div>
+                    <?php if ($budjetti !== null) { ?>
+                        <div class="budget-numbers">
+                            <span class="total">€<?= number_format($menot, 2) ?></span>
+                            <span class="label">of €<?= number_format($budjetti, 2) ?></span>
+                        </div>
+                        <!-- PHP gives the width of the bar, it turns red when the budget is exceeded -->
+                        <div class="budget-bar" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= round($kaytetty) ?>">
+                            <div class="budget-fill<?= $ylitys ? ' over' : '' ?>" style="width: <?= round($kaytetty, 1) ?>%;"></div>
+                        </div>
+                        <div class="budget-bottom">
+                            <!-- The text tells about going over, not only the color -->
+                            <?php if ($ylitys) { ?>
+                                <span class="budget-note over">Over budget by €<?= number_format($menot - $budjetti, 2) ?></span>
+                            <?php } else { ?>
+                                <span class="budget-note">€<?= number_format($budjetti - $menot, 2) ?> left</span>
+                            <?php } ?>
+                            <button type="button" class="text-button" id="budget-button" aria-label="Edit budget">Edit</button>
+                        </div>
+                    <?php } else { ?>
+                        <p class="budget-empty">No budget set for <?= date('F', strtotime($alku)) ?>.</p>
+                        <button type="button" class="button button-income budget-set" id="budget-button">Set budget</button>
+                    <?php } ?>
+                </section>
             </aside>
         </div>
     </main>
@@ -384,6 +434,25 @@ if (is_string($virheavain)) {
 
             <div class="dialog-buttons">
                 <button type="button" class="button button-income" id="cancel-button">Cancel</button>
+                <button type="submit" class="button button-expense">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Budget popup, the amount field already has the budget of the month -->
+    <dialog id="budget-dialog" class="dialog">
+        <form action="php/budjetti.php" method="post" class="transaction-form" id="budget-form">
+            <h2>Budget for <?= $kuukausi ?></h2>
+
+            <input type="hidden" name="month" value="<?= $valittu ?>">
+
+            <label class="field">
+                <span class="label">Amount, €</span>
+                <input type="number" name="amount" class="amount-input" min="0.01" step="0.01" placeholder="0.00" value="<?= $budjetti ?>" required>
+            </label>
+
+            <div class="dialog-buttons">
+                <button type="button" class="button button-income" id="budget-cancel">Cancel</button>
                 <button type="submit" class="button button-expense">Save</button>
             </div>
         </form>

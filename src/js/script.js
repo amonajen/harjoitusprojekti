@@ -100,3 +100,17 @@ const categoryFilter = document.getElementById('category-filter');
 categoryFilter.addEventListener('change', function () {
     categoryFilter.submit();
 });
+
+// Budget popup: Set budget and Edit open it, Cancel closes it
+const budgetDialog = document.getElementById('budget-dialog');
+const budgetForm = document.getElementById('budget-form');
+
+document.getElementById('budget-button').addEventListener('click', function () {
+    // reset() puts back the amount that PHP wrote into the field
+    budgetForm.reset();
+    budgetDialog.showModal();
+});
+
+document.getElementById('budget-cancel').addEventListener('click', function () {
+    budgetDialog.close();
+});
