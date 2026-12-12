@@ -1,5 +1,9 @@
 <?php
 require_once('php/db.php');
+require_once('php/toistuvat.php');
+
+// Repeats whose date has come are added before the page is shown
+lisaaToistot($yhteys);
 
 // Chosen month from the address, for example index.php?month=2026-11
 $valittu = $_GET['month'] ?? '';
@@ -66,9 +70,11 @@ if ($kategoria_id !== '') {
 }
 
 // Transactions of the month with their category, newest first, only the filtered ones.
-$stmt = mysqli_prepare($yhteys, "SELECT t.id, t.name, t.amount, t.date, t.category_id, c.type, c.icon, c.color
+// frequency is the period of an active repeat, NULL for other transactions
+$stmt = mysqli_prepare($yhteys, "SELECT t.id, t.name, t.amount, t.date, t.category_id, c.type, c.icon, c.color, r.frequency
     FROM transactions t
     JOIN categories c ON c.id = t.category_id
+    LEFT JOIN recurring r ON r.id = t.recurring_id AND r.active = 1
     WHERE t.date BETWEEN ? AND ?
         AND (? = '' OR c.type = ?)
         AND (? = '' OR t.category_id = ?)
@@ -166,6 +172,7 @@ $virheet = [
     'save' => 'Not saved: database error, try again.',
     'delete' => 'Not deleted: database error, try again.',
     'budget' => 'Budget not saved: amount must be at least 0.01.',
+    'repeat' => 'Not saved: choose how often the transaction repeats.',
 ];
 
 $virheavain = $_GET['virhe'] ?? '';
@@ -299,6 +306,10 @@ if (is_string($virheavain)) {
                                     <p class="transaction-name"><?= htmlspecialchars($tapahtuma['name']) ?></p>
                                     <p class="transaction-date"><?= date('M j', strtotime($tapahtuma['date'])) ?></p>
                                 </div>
+                                <!-- Repeat icon for a repeating transaction -->
+                                <?php if ($tapahtuma['frequency'] !== null) { ?>
+                                    <span class="material-symbols-rounded repeat-icon" role="img" aria-label="Repeats <?= $tapahtuma['frequency'] ?>" title="Repeats <?= $tapahtuma['frequency'] ?>">repeat</span>
+                                <?php } ?>
                                 <!-- Income is green with a plus, expense has a minus -->
                                 <?php if ($tapahtuma['type'] === 'income') { ?>
                                     <p class="amount income">+€<?= number_format($tapahtuma['amount'], 2) ?></p>
@@ -312,7 +323,8 @@ if (is_string($virheavain)) {
                                     data-amount="<?= $tapahtuma['amount'] ?>"
                                     data-category="<?= $tapahtuma['category_id'] ?>"
                                     data-name="<?= htmlspecialchars($tapahtuma['name']) ?>"
-                                    data-date="<?= $tapahtuma['date'] ?>">
+                                    data-date="<?= $tapahtuma['date'] ?>"
+                                    data-frequency="<?= $tapahtuma['frequency'] ?? '' ?>">
                                     <span class="material-symbols-rounded">edit</span>
                                 </button>
                                 <!-- Deleting is a form, so opening a link can not change data -->
@@ -431,6 +443,20 @@ if (is_string($virheavain)) {
                 <span class="label">Date</span>
                 <input type="date" name="date" value="<?= $tanaan ?>" max="<?= $tanaan ?>" required>
             </label>
+
+            <!-- Repeat: JavaScript shows the period and the hint when the box is ticked -->
+            <div class="repeat-box">
+                <label class="repeat-label">
+                    <input type="checkbox" name="repeat" id="repeat-field">
+                    Repeat
+                </label>
+                <select name="frequency" id="frequency-field" aria-label="How often" hidden>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly" selected>Monthly</option>
+                    <option value="yearly">Yearly</option>
+                </select>
+                <p class="repeat-hint" id="repeat-hint" hidden></p>
+            </div>
 
             <div class="dialog-buttons">
                 <button type="button" class="button button-income" id="cancel-button">Cancel</button>

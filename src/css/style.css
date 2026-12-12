@@ -616,3 +616,42 @@ input::placeholder {
     margin-top: 12px;
     padding: 0 16px;
 }
+
+/* Repeat part of the form */
+.repeat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 16px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background-color: #1a1316;
+}
+
+.repeat-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    font-weight: 500;
+}
+
+/* The checkbox does not get the size of the text fields */
+.repeat-label input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.repeat-hint {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* Repeat icon in the transaction list */
+.repeat-icon {
+    flex: none;
+    font-size: 18px;
+    color: var(--muted);
+}

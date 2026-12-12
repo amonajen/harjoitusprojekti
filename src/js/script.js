@@ -24,6 +24,32 @@ function naytaKategoriat(tyyppi) {
     categoryField.value = ensimmainen.value;
 }
 
+// Repeat part of the form
+const repeatField = document.getElementById('repeat-field');
+const frequencyField = document.getElementById('frequency-field');
+const repeatHint = document.getElementById('repeat-hint');
+
+// true when the opened transaction already repeats
+let oliToistuva = false;
+
+// Shows the period and the hint that fit the Repeat box
+function naytaToisto() {
+    frequencyField.hidden = !repeatField.checked;
+
+    if (oliToistuva && repeatField.checked) {
+        repeatHint.textContent = 'Changes also apply to future repeats.';
+    } else if (oliToistuva) {
+        repeatHint.textContent = 'Repeating will stop. Past transactions stay.';
+    } else {
+        repeatHint.textContent = 'Starts on the date above.';
+    }
+
+    // A new transaction without Repeat needs no hint
+    repeatHint.hidden = !oliToistuva && !repeatField.checked;
+}
+
+repeatField.addEventListener('change', naytaToisto);
+
 // Opens an empty form for an expense or an income
 function avaaLomake(tyyppi) {
     form.reset();
@@ -39,6 +65,10 @@ function avaaLomake(tyyppi) {
     }
 
     naytaKategoriat(tyyppi);
+
+    oliToistuva = false;
+    naytaToisto();
+
     dialog.showModal();
 }
 
@@ -69,6 +99,14 @@ function avaaMuokkaus(nappi) {
     categoryField.value = nappi.dataset.category;
     form.elements['name'].value = nappi.dataset.name;
     form.elements['date'].value = nappi.dataset.date;
+
+    // A repeating transaction opens with Repeat ticked and its period chosen
+    if (nappi.dataset.frequency !== '') {
+        oliToistuva = true;
+        repeatField.checked = true;
+        frequencyField.value = nappi.dataset.frequency;
+    }
+    naytaToisto();
 }
 
 // Every pencil button opens its own transaction
