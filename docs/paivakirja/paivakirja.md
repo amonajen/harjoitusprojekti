@@ -67,3 +67,17 @@
 **Ongelmat ja ratkaisut:**
 - Mietin, mitä tapahtuu, jos osoitteeseen kirjoittaa käsin tyypin tai kategorian, jota ei ole olemassa, esimerkiksi `type=bogus` tai `category=99`. Jotta sivu ei menisi rikki eikä näyttäisi PHP:n varoituksia, tein tarkistuksen: tällaiset arvot jätetään huomiotta, ja sivulla näkyy tavallinen lista.
   
+## La 12.12.
+**Tunnit:** 2,5
+
+**Mitä tein:**
+- Tein kuukausibudjetin: käyttöliittymän osa näyttää kuukauden menot suhteessa budjettiin, edistymispalkin ja jäljellä olevan summan.
+- Tein toistuvat tapahtumat (kun sivu avataan, erääntyneet toistot lisätään automaattisesti, myös väliin jääneet). Toistoa voi muuttaa tai sen voi lopettaa avaamalla tapahtuman kynäkuvakkeella.
+
+**Mitä opin:**
+- Muotoa 2026-12-04 olevia päivämääriä voi verrata kuin tavallisia merkkijonoja.
+- Toistuva tapahtuma kannattaa tallentaa sääntönä: mitä, kuinka paljon, kuinka usein ja milloin seuraavan kerran. Itse tapahtumat luodaan tämän säännön perusteella.
+
+**Ongelmat ja ratkaisut (ennakoidut):**
+- Jos toisto alkaa kuun 31. päivänä, 30-päiväisessä kuukaudessa ei ole sellaista päivää. Ratkaisu: tapahtuma lisätään kuukauden viimeiselle päivälle, ja seuraavassa kuussa taas 31. päivälle. Pidän ratkaisua kiistanalaisena tarkkuuden kannalta, mutta hyvänä kompromissina käyttökokemuksen (User Experience) kannalta.
+- Jos kysely epäonnistuu kesken toistojen lisäämisen, samat toistot voitaisiin seuraavalla avauskerralla lisätä kahdesti. Ratkaisu: uusi päivämäärä tallennetaan sääntöön heti jokaisen lisätyn tapahtuman jälkeen.
