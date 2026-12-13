@@ -65,8 +65,7 @@
 - Rengaskaavion voi tehdä pelkällä CSS:llä ilman kirjastoja.
 
 **Ongelmat ja ratkaisut:**
-- Mietin, mitä tapahtuu, jos osoitteeseen kirjoittaa käsin tyypin tai kategorian, jota ei ole olemassa, esimerkiksi `type=bogus` tai `category=99`. Jotta sivu ei menisi rikki eikä näyttäisi PHP:n varoituksia, tein tarkistuksen: tällaiset arvot jätetään huomiotta, ja sivulla näkyy tavallinen lista.
-  
+- Mietin, mitä tapahtuu, jos osoitteeseen kirjoittaa käsin tyypin tai kategorian, jota ei ole olemassa, esimerkiksi `type=bogus` tai `category=99`. Jotta sivu ei menisi rikki eikä näyttäisi PHP:n varoituksia, tein tarkistuksen: tällaiset arvot jätetään huomiotta, ja sivulla näkyy tavallinen lista. 
 ## La 12.12.
 **Tunnit:** 2,5
 
@@ -85,4 +84,4 @@
 ## Su 13.12.
 **Tunnit:** 1h
 
-Tänään työskentelin sovelluksen testauksen parissa. Testasin uusia toimintoja, erityisesti toistuvia tapahtumia. Kaikki testit menivät odotetusti, и lisäsin ne testitaulukkoon (docs/testaus).
+Tänään työskentelin sovelluksen testauksen parissa. Testasin uusia toimintoja, erityisesti toistuvia tapahtumia. Kaikki testit menivät odotetusti, ja lisäsin ne testitaulukkoon (docs/testaus).
