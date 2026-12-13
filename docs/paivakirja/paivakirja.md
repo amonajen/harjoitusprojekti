@@ -81,3 +81,8 @@
 **Ongelmat ja ratkaisut (ennakoidut):**
 - Jos toisto alkaa kuun 31. päivänä, 30-päiväisessä kuukaudessa ei ole sellaista päivää. Ratkaisu: tapahtuma lisätään kuukauden viimeiselle päivälle, ja seuraavassa kuussa taas 31. päivälle. Pidän ratkaisua kiistanalaisena tarkkuuden kannalta, mutta hyvänä kompromissina käyttökokemuksen (User Experience) kannalta.
 - Jos kysely epäonnistuu kesken toistojen lisäämisen, samat toistot voitaisiin seuraavalla avauskerralla lisätä kahdesti. Ratkaisu: uusi päivämäärä tallennetaan sääntöön heti jokaisen lisätyn tapahtuman jälkeen.
+
+## Su 13.12.
+**Tunnit:** 1h
+
+Tänään työskentelin sovelluksen testauksen parissa. Testasin uusia toimintoja, erityisesti toistuvia tapahtumia. Kaikki testit menivät odotetusti, и lisäsin ne testitaulukkoon (docs/testaus).
