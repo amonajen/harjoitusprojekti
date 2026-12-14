@@ -66,6 +66,7 @@
 
 **Ongelmat ja ratkaisut:**
 - Mietin, mitä tapahtuu, jos osoitteeseen kirjoittaa käsin tyypin tai kategorian, jota ei ole olemassa, esimerkiksi `type=bogus` tai `category=99`. Jotta sivu ei menisi rikki eikä näyttäisi PHP:n varoituksia, tein tarkistuksen: tällaiset arvot jätetään huomiotta, ja sivulla näkyy tavallinen lista. 
+
 ## La 12.12.
 **Tunnit:** 2,5
 
@@ -82,6 +83,19 @@
 - Jos kysely epäonnistuu kesken toistojen lisäämisen, samat toistot voitaisiin seuraavalla avauskerralla lisätä kahdesti. Ratkaisu: uusi päivämäärä tallennetaan sääntöön heti jokaisen lisätyn tapahtuman jälkeen.
 
 ## Su 13.12.
-**Tunnit:** 1h
+**Tunnit:** 1
 
+**Mitä tein:**
 Tänään työskentelin sovelluksen testauksen parissa. Testasin uusia toimintoja, erityisesti toistuvia tapahtumia. Kaikki testit menivät odotetusti, ja lisäsin ne testitaulukkoon (docs/testaus).
+
+## Ma 14.12.
+**Tunnit:** 3
+
+**Mitä tein:**
+- Työskentelin README-tiedoston ja dokumentaation parissa.
+
+**Mitä opin:**
+- Opin laatimaan projektin dokumentaation ja README-tiedoston.
+
+**Ongelmat ja ratkaisut:**
+- Ongelmia ei ollut.
