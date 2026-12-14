@@ -99,3 +99,36 @@ Tänään työskentelin sovelluksen testauksen parissa. Testasin uusia toimintoj
 
 **Ongelmat ja ratkaisut:**
 - Ongelmia ei ollut.
+
+## Yhteenveto
+
+**Mitä opin kokonaisuudessaan:**
+- Kävin läpi projektin koko polun: aihe-ehdotuksesta ja tuntiarvioidusta suunnitelmasta valmiiseen sovellukseen, testeihin ja dokumentaatioon.
+- Vakuutuin siitä, että yksityiskohtainen suunnitelma sekä oman idean selkeä ymmärtäminen ja huolellinen työstäminen suunnitteluvaiheessa ovat 80 % onnistumisesta. Silloin teknisen toteutuksen aikana tarvitaan vain vähän muutoksia. Tämä pätee erityisesti nykyään, kun käytössä on tekoälytyökaluja.
+- Ymmärrän nyt paremmin front-endin ja back-endin yhteistoiminnan yksityiskohtia sekä selaimen ja palvelimen välistä vuorovaikutusta.
+- Käytän Gitiä ja GitHubia nyt varmemmin.
+- Kehitin itselleni ja tuleville projekteilleni joustavampia tekoälytyönkulkuja (AI workflow).
+
+**Mikä onnistui, mikä ei:**
+
+Onnistui:
+- Kaikki suunnitelman toiminnot on tehty: Must, Should ja kaikki kolme Could-toimintoa.
+- Tietokannan rakenne ei muuttunut suunnitelmasta.
+- Kaikki 8 testiä menivät läpi.
+
+Tunnetut heikot kohdat:
+- Tallennuksen jälkeen suodatin nollautuu.
+- Jos lomakkeessa on virhe, avautuu kuluva kuukausi eikä se kuukausi, joka oli auki.
+- Löytyi haavoittuvuus, joka liittyy taulukkona lähetettyyn lomakekenttään (`name[]=x`).
+
+**Pitikö aikatauluarvio paikkansa:**
+
+Suunnitelman mukaan kaikkeen suunnitelman jälkeiseen työhön oli varattu 35 tuntia, joista 10 tuntia Could-toimintoihin. Todellisuudessa ajalla 8.12.-14.12. kului 22,5 tuntia, ja siihen sisältyy myös suunnitelman viimeistely 8.12.
+
+Suurelta osin tämä johtui siitä, että pisin tehtävä oli suunnitelman laatiminen (7 tuntia), mutta tämä aika ei kokonaan sisältynyt kehitysvaiheeseen, koska suunnitelma oli käytännössä valmis jo ennen 8.12. Lisäksi minulla ei aiemmin ollut kokemusta kehitystyöstä, johon kuuluvat dokumentaatio, raportointi, GitHub ja kanban-taulut. Siksi tein arviot varman päälle, koska en tiennyt, kuinka vaikeaa kaiken yhdistäminen on.
+
+**Mitä tekisin toisin:**
+- Kirjoittaisin README-tiedostoa ja teknistä dokumentaatiota vähitellen jokaisen toiminnon jälkeen enkä vasta lopussa.
+- Arvioisin tunnit tarkemmin ottaen huomioon työskentelyn tekoälyagentin kanssa ja varaisin vapautuvan ajan muiden toimintojen toteuttamiseen tai dokumentaation täydentämiseen.
+
+
